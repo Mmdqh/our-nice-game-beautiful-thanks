@@ -16,7 +16,7 @@ public class Game {
     
     public void startNewGame(String name) {
         human = new HumanPlayer(name);
-        computer = new ComputerPlayer(ٍ);
+        computer = new ComputerPlayer();
         
         human.getRobot().reset();
         computer.getRobot().reset();
@@ -66,7 +66,77 @@ public class Game {
         return winner;
     }
     // باقي الميثودات كملها هنا
-    
+    public List<Move> getAvailableMoves(Player p) {
+        List<Move> availableMoves = new ArrayList<>();
+        if (p == null) {
+            return availableMoves;
+        }
+
+        Robot userRobot = p.getRobot();
+
+        List<Move> allMoves = new ArrayList<>();
+        allMoves.add(new Attack("Attack", Constants.ATTACK_COST));
+        allMoves.add(new Shield("Shield", Constants.SHIELD_COST));
+        allMoves.add(new Repair("Repair", Constants.REPAIR_COST));
+        allMoves.add(new Recharge("Recharge", Constants.RECHARGE_COST));
+
+        for (Move move : allMoves) {
+            if (move.isAvailable(userRobot)) {
+                availableMoves.add(move);
+            }
+        }
+
+        return availableMoves;
+    }
+    public void performMove(Player p, Move m) throws InvalidMoveException {
+        if (status != GameStatus.IN_PROGRESS) {
+            throw new InvalidMoveException("The game is not currently in progress.");
+        }
+        if (p == null || p != currentPlayer) {
+            throw new InvalidMoveException("It is not this player's turn.");
+        }
+        if (m == null || !m.isAvailable(p.getRobot())) {
+            throw new InvalidMoveException("The selected move is not available.");
+        }
+
+        Player opponent = (p == human) ? computer : human;
+        Robot userRobot = p.getRobot();
+        Robot oppRobot = opponent.getRobot();
+
+        userRobot.spendEnergy(m.getEnergyCost());
+        m.applyEffect(userRobot, oppRobot);
+
+        oppRobot.expireShield();
+
+        p.setLatestMove(m);
+        turnCount++;
+
+        checkGameEnd();
+        if (!isGameOver()) {
+            switchTurn();
+        }
+    }
+    private void checkGameEnd() {
+        if (human.getRobot().isDefeated()) {
+            winner = computer;
+            status = GameStatus.FINISHED;
+        } else if (computer.getRobot().isDefeated()) {
+            winner = human;
+            status = GameStatus.FINISHED;
+        } else if (turnCount >= Constants.MAX_TURNS) {
+            int humanHealth = human.getRobot().getHealth();
+            int computerHealth = computer.getRobot().getHealth();
+
+            if (humanHealth > computerHealth) {
+                winner = human;
+            } else if (computerHealth > humanHealth) {
+                winner = computer;
+            } else {
+                winner = null; 
+            }
+            status = GameStatus.FINISHED;
+        }
+    }
     
 }
     
