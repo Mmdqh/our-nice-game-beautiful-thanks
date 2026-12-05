@@ -1,27 +1,48 @@
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class ComputerPlayer extends Player {
 
-    public ComputerPlayer(ٍString name, Robot robot) {
-        super(name, robot);
+    public ComputerPlayer(String name) {
+        super(name);
     }
 
-    public Move chooseMove(Player opponent){
-        List<Move> allMoves = new ArrayList<>();
-        allMoves.add(new Attack());
-        allMoves.add(new Shield());
-        allMoves.add(new Repair());
-        allMoves.add(new Recharge());
+    public Move chooseMove(Player opponent) {
+        Robot me = getRobot();
+        Robot opp = opponent.getRobot();
 
-        List<Move> availableMoves = new ArrayList<>();
-        for(Move mv : allMoves){
-            if(mv.isAvailable(this.getRobot, opponent.getRobot)){
-                availableMoves.add(move);
+        Move attack = new Attack("Attack", Constants.ATTACK_COST);
+        Move shield = new Shield("Shield", Constants.SHIELD_COST);
+        Move repair = new Repair("Repair", Constants.REPAIR_COST);
+        Move recharge = new Recharge("Recharge", Constants.RECHARGE_COST);
+
+       
+        if (attack.isAvailable(me)) {
+            int dmg = opp.isShielded() ? Constants.SHIELDED_ATTACK_DAMAGE
+                                       : Constants.ATTACK_DAMAGE;
+            if (opp.getHealth() <= dmg) {
+                return attack;
             }
-
-            return RandomSelector.pick(availableMoves);
         }
+
+        
+        if (me.getHealth() <= 10 && repair.isAvailable(me)) {
+            return repair;
+        }
+
+        
+        if (me.getEnergy() < 3 && recharge.isAvailable(me)) {
+            return recharge;
+        }
+
+        
+        List<Move> available = new ArrayList<>();
+        Move[] all = { attack, shield, repair, recharge };
+        for (Move m : all) {
+            if (m.isAvailable(me)) {
+                available.add(m);
+            }
+        }
+        return RandomSelector.pick(available);
     }
 }
