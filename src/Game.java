@@ -16,7 +16,7 @@ public class Game {
     
     public void startNewGame(String name) {
         human = new HumanPlayer(name);
-        computer = new ComputerPlayer();
+        computer = new ComputerPlayer("Computer");
         
         human.getRobot().reset();
         computer.getRobot().reset();
