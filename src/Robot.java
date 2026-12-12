@@ -1,4 +1,3 @@
-// this was way easier than i expected 
 public class Robot {
     private int health;
     private int energy;
@@ -27,7 +26,6 @@ public class Robot {
     }
  
     // health and energy checks
-    // forgot about Math so i had to do some research for that, guess i have my sources ready
     public void takeDamage(int amount) {
         health = Math.max(0, health - amount);
     }
