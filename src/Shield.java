@@ -6,7 +6,6 @@ public class Shield extends Move {
 
   @Override
   protected void applyEffect(Robot user, Robot opponent) {
-    // i removed the chec, its just dumb.
       user.activateShield();
     }
 

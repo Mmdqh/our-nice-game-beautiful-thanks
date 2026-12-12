@@ -6,7 +6,7 @@ public class Repair extends Move {
 
     @Override
     protected void applyEffect(Robot user, Robot opponent) {
-        // fixed a dumb bug here.
+     
         user.heal(Constants.REPAIR_AMOUNT);
     }
     @Override
